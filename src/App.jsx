@@ -183,7 +183,5 @@ export default function App() {
         </>
       )}
     </main>
-      {/* TODO: list view, detail view, add-form, loading & error states */}
-      <p>TODO: implement the Items app (see README).</p>
   );
 }
