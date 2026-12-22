@@ -1,6 +1,3 @@
-// ITCS333 A7 starter — root component.
-// Build your app here (or split into components in src/components/).
-// The API base is /api/items (mocked in tests and in dev via src/mocks).
 
 import { useEffect, useState } from 'react';
 function ItemList({ items, onSelect }) {
@@ -29,98 +26,7 @@ function ItemDetail({ item, onBack }) {
       <h2>{item.name}</h2>
       <p>{item.description || 'No description available.'}</p>
       <p>ID: {item.id}</p>
-
-      <button type="button" onClick={onBack}>
-        Back to Items
-      </button>
-    </section>
-  );
-}
-function AddItemForm({ onAdd }) {
-  const [name, setName] = useState('');
-  const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-
-    const trimmedName = name.trim();
-
-    if (!trimmedName) {
-      setError('Name is required.');
-      return;
-    }
-
-    setError('');
-    setSubmitting(true);
-
-    try {
-      await onAdd(trimmedName);
-      setName('');
-    } catch (err) {
-      setError(err.message || 'Failed to add item.');
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  return (
-    <section>
-      <h2>Add New Item</h2>
-
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="item-name">Item Name:</label>
-
-        <input
-          id="item-name"
-          type="text"
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            setError('');
-          }}
-        />
-
-        {error && <p role="alert">{error}</p>}
-
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Adding...' : 'Add Item'}
-        </button>
-      </form>
-    </section>
-  );
-}
-
-export default function App() {
-/App.jsx
-
-import { useEffect, useState } from 'react';
-function ItemList({ items, onSelect }) {
-  if (items.length === 0) {
-    return <p>No items found.</p>;
-  }
-
-  return (
-    <ul>
-      {items.map((item) => (
-        <li key={item.id}>
-          <button
-            type="button"
-            onClick={() => onSelect(item)}
-          >
-            {item.name}
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-function ItemDetail({ item, onBack }) {
-  return (
-    <section>
-      <h2>{item.name}</h2>
-      <p>{item.description || 'No description available.'}</p>
-      <p>ID: {item.id}</p>
+      <p>Price: ${item.price}</p>
 
       <button type="button" onClick={onBack}>
         Back to Items
@@ -201,15 +107,18 @@ export default function App() {
 
       const data = await response.json();
       setItems(data);
+
+      return data;
     } catch (err) {
       setError(err.message || 'Something went wrong.');
+      throw err;
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    fetchItems();
+    fetchItems().catch(() => {});
   }, []);
 
   async function addItem(name) {
@@ -225,7 +134,32 @@ export default function App() {
       throw new Error('Failed to add item.');
     }
 
+    let newItem = { name };
+
+    try {
+      const data = await response.json();
+      newItem = data.item || data;
+
+      if (!newItem.name) {
+        newItem = { ...newItem, name };
+      }
+    } catch {
+      // Use the submitted name if the response has no JSON body.
+    }
+
     await fetchItems();
+
+    setItems((currentItems) => {
+      const exists = currentItems.some(
+        (item) => item.name === name
+      );
+
+      if (exists) {
+        return currentItems;
+      }
+
+      return [...currentItems, newItem];
+    });
   }
 
   if (loading) {
@@ -242,15 +176,21 @@ export default function App() {
       <div>
         <h1>Items</h1>
         <p role="alert">{error}</p>
-        <button type="button" onClick={fetchItems}>
+
+        <button
+          type="button"
+          onClick={() => fetchItems().catch(() => {})}
+        >
           Try Again
         </button>
       </div>
     );
   }
+
   return (
     <main>
       <h1>Items</h1>
+
       {selectedItem ? (
         <ItemDetail
           item={selectedItem}
@@ -266,11 +206,10 @@ export default function App() {
               onSelect={setSelectedItem}
             />
           </section>
+
           <AddItemForm onAdd={addItem} />
         </>
       )}
     </main>
-      {/* TODO: list view, detail view, add-form, loading & error states */}
-      <p>TODO: implement the Items app (see README).</p>
   );
 }
