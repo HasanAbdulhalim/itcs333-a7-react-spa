@@ -2,97 +2,10 @@
 // Build your app here (or split into components in src/components/).
 // The API base is /api/items (mocked in tests and in dev via src/mocks).
 
-import { useEffect, useState } from 'react';
-function ItemList({ items, onSelect }) {
-  if (items.length === 0) {
-    return <p>No items found.</p>;
-  }
 
-  return (
-    <ul>
-      {items.map((item) => (
-        <li key={item.id}>
-          <button
-            type="button"
-            onClick={() => onSelect(item)}
-          >
-            {item.name}
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-function ItemDetail({ item, onBack }) {
-  return (
-    <section>
-      <h2>{item.name}</h2>
-      <p>{item.description || 'No description available.'}</p>
-      <p>ID: {item.id}</p>
+    
 
-      <button type="button" onClick={onBack}>
-        Back to Items
-      </button>
-    </section>
-  );
-}
-function AddItemForm({ onAdd }) {
-  const [name, setName] = useState('');
-  const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-
-    const trimmedName = name.trim();
-
-    if (!trimmedName) {
-      setError('Name is required.');
-      return;
-    }
-
-    setError('');
-    setSubmitting(true);
-
-    try {
-      await onAdd(trimmedName);
-      setName('');
-    } catch (err) {
-      setError(err.message || 'Failed to add item.');
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  return (
-    <section>
-      <h2>Add New Item</h2>
-
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="item-name">Item Name:</label>
-
-        <input
-          id="item-name"
-          type="text"
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            setError('');
-          }}
-        />
-
-        {error && <p role="alert">{error}</p>}
-
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Adding...' : 'Add Item'}
-        </button>
-      </form>
-    </section>
-  );
-}
-
-export default function App() {
-/App.jsx
 
 import { useEffect, useState } from 'react';
 function ItemList({ items, onSelect }) {
